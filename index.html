@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>See Tame Impala</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- the screen: always fills the viewport -->
+  <div id="stage">
+    <canvas id="screen" width="320" height="180" aria-label="Pixel-art visualizer"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+  </div>
+
+  <!-- scroll-snap layer: one section per reel; scrolling switches reel + track -->
+  <main id="reels" aria-label="Reels"></main>
+
+  <!-- heads-up display -->
+  <div id="hud">
+    <header class="top">
+      <div class="top-left">
+        <button class="icon-btn" id="homeBtn" title="Home (H)" aria-label="Home">⌂</button>
+        <span class="counter" id="counter">01 / 02</span>
+        <span class="up-next" id="upNext"></span>
+      </div>
+      <div class="top-actions">
+        <span class="sync-state" id="syncState"></span>
+        <button class="icon-btn" id="helpBtn" title="Shortcuts (?)" aria-label="Shortcuts">?</button>
+        <button class="icon-btn" id="fsBtn" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <div class="caption" id="caption"></div>
+    <div class="toast" id="toast"></div>
+    <div class="notice" id="notice" hidden>
+      <span id="noticeText"></span>
+      <button id="noticeClose" aria-label="Dismiss">×</button>
+    </div>
+
+    <aside class="rail">
+      <button class="icon-btn" id="upBtn" title="Previous reel (↑)" aria-label="Previous reel">↑</button>
+      <button class="icon-btn play" id="playBtn" title="Play / pause (space)" aria-label="Play or pause">▶</button>
+      <button class="icon-btn" id="downBtn" title="Next reel (↓)" aria-label="Next reel">↓</button>
+    </aside>
+
+    <div class="dock" id="dock">
+      <div class="embed-wrap"><div id="spotifyEmbed"></div></div>
+      <a class="dock-link" id="spotifyLink" target="_blank" rel="noopener">Open in Spotify ↗</a>
+    </div>
+
+    <div class="progress">
+      <input type="range" id="scrub" min="0" max="216" step="0.01" value="0" aria-label="Timeline">
+      <div class="markers" id="markers"></div>
+      <span class="time" id="time"></span>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">scroll for the next reel <b>↓</b></div>
+  </div>
+
+  <!-- home: the playlist -->
+  <div class="home hidden" id="home">
+    <canvas id="homeBg" width="160" height="90" aria-hidden="true"></canvas>
+    <div class="home-scrim" aria-hidden="true"></div>
+    <div class="home-inner">
+      <nav class="home-nav">
+        <div class="brand">SEE<span>TAME IMPALA</span></div>
+        <button class="nav-link" data-open-me>about</button>
+        <span class="sp-status" id="spStatus"></span>
+        <button class="pill" id="homeBack" hidden>back to the reel ↓</button>
+      </nav>
+
+      <header class="hero">
+        <div class="cover" id="cover"></div>
+        <div class="hero-text">
+          <p class="eyebrow">hear it · see it · feel it</p>
+          <h1><span class="see">See</span> Tame Impala</h1>
+          <p class="hero-sub">Don't just hear Tame Impala. See it. Feel it. Every song becomes living pixel art that starts gentle and keeps climbing until the last seconds explode.</p>
+          <p class="meta"><b>Tame Impala</b> · <span id="metaCount"></span> · <span id="metaTime"></span></p>
+        </div>
+      </header>
+
+      <div class="actions">
+        <button class="big-play" id="shufflePlay" title="Shuffle play" aria-label="Shuffle play">▶</button>
+        <span class="shuffle-tag"><b>⤨</b> shuffle on</span>
+        <button class="ghost-btn small" id="watchSilent">watch without music</button>
+      </div>
+
+      <div class="tracks" id="tracks">
+        <div class="tr head"><span class="num">#</span><span>title</span><span class="col-album">album</span><span class="col-trip">trip</span><span class="col-dur">⏱</span></div>
+      </div>
+
+      <section class="about" id="about">
+        <div>
+          <p class="eyebrow">about</p>
+          <h2>Tame Impala, <span>live</span>, every single day.</h2>
+          <p>See Tame Impala is a late-night pixel shrine. Every reel is drawn from scratch in code: no video files, no stock footage, just thousands of pixels painted live in your browser and locked to the song as it plays through Spotify. No reel ever settles down: each one starts grounded and builds, moment by moment, to an epic end.</p>
+          <p>Hit shuffle, kill the lights, go fullscreen. Come back tomorrow and do it all again.</p>
+        </div>
+        <div class="about-side">
+          <p class="credit">made by<br><a href="#" class="credit-link" data-open-me><b>Naman Khurpia</b></a><br>with <b class="claude">Claude</b></p>
+          <ul class="chips">
+            <li>100% code · 0 video files</li>
+            <li>synced live to Spotify</li>
+            <li>every reel builds to an epic end</li>
+            <li>best in fullscreen, lights off</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="home-foot">Music streams through Spotify's official player. Unofficial fan project, not affiliated with Tame Impala.</footer>
+    </div>
+  </div>
+
+  <!-- about me: popup -->
+  <div class="me" id="me" role="dialog" aria-modal="true" aria-labelledby="meName" hidden>
+    <div class="me-backdrop" data-close></div>
+    <div class="me-card">
+      <button class="me-close" data-close aria-label="Close">×</button>
+      <canvas class="me-px" id="mePx" width="16" height="18" aria-hidden="true"></canvas>
+      <p class="me-eyebrow">// the human behind it</p>
+      <h2 class="me-name" id="meName" data-text="Naman Khurpia">Naman Khurpia</h2>
+      <p class="me-line typed" id="meType" data-full="Hi, I'm Naman. I made this because some songs deserve to be seen, not just heard."></p>
+      <p class="me-line">Every frame here is code, built with Claude one reel at a time. Put your headphones on and stay a while.</p>
+      <a class="me-gh" href="https://github.com/namankhurpia" target="_blank" rel="noopener"><span>→</span> github.com/namankhurpia <span class="arrow">↗</span></a>
+      <p class="me-foot">esc to close</p>
+    </div>
+  </div>
+
+  <div class="help" id="help" hidden>
+    <div class="help-card">
+      <h3>shortcuts</h3>
+      <p><kbd>space</kbd> play / pause</p>
+      <p><kbd>↑</kbd> <kbd>↓</kbd> or scroll: switch reel</p>
+      <p><kbd>←</kbd> <kbd>→</kbd> fine-tune sync by 0.05s</p>
+      <p><kbd>shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> skip 5s</p>
+      <p><kbd>T</kbd> tap the beat · <kbd>R</kbd> reset</p>
+      <p><kbd>F</kbd> fullscreen</p>
+      <p class="fine">All visuals are original, code-generated pixel art. Music streams through Spotify's official player. Not affiliated with Tame Impala.</p>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/homebg.js"></script>
+  <script src="songs/the-less-i-know-the-better.js"></script>
+  <script src="songs/let-it-happen.js"></script>
+  <script src="songs/new-person-same-old-mistakes.js"></script>
+  <script src="songs/eventually.js"></script>
+  <script>VibeReels.boot();</script>
+  <script src="js/about.js"></script>
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>

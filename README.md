@@ -66,6 +66,9 @@ js/kit.js           shared sprites (the walker, hearts) and effects
 js/homebg.js        the home page's pixel lava-lamp background
 js/about.js         the about-me popup
 songs/*.js          one file per song: its palette, timing and scenes
+analytics/          the public /analytics page
+og.png              share image for link previews (1200x630)
+robots.txt, sitemap.xml, 404.html, CNAME, favicon.svg, apple-touch-icon.png
 ```
 
 ### Adding a song
@@ -109,6 +112,26 @@ House rules for new reels:
 - No lyrics on screen.
 - Don't recreate official videos or artwork.
 - Build up every moment, and end epic.
+
+## Analytics
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com): free, open source, no cookies. On top of page views it records a few events:
+
+| Event | When |
+|---|---|
+| `play/<slug>` | a reel starts playing |
+| `finished/<slug>` | a song plays to the end |
+| `action/shuffle`, `action/pick-song`, `action/watch-silent` | how people start |
+| `action/about` | someone opens the about popup |
+
+[tameimpala.fun/analytics](https://tameimpala.fun/analytics/) shows the totals and per-song plays. Countries, referrers and devices are in the full GoatCounter dashboard. Localhost visits are never counted.
+
+## SEO and sharing
+
+- Title, description, Open Graph and Twitter tags, with a pixel-art share image (`og.png`)
+- Structured data (JSON-LD): the website, the author, the app, and the four songs as `MusicRecording`s
+- `robots.txt` and `sitemap.xml`; `/analytics` is kept out of search results
+- The playlist and about text are plain HTML, so search engines can read the song names
 
 ## Deploying
 

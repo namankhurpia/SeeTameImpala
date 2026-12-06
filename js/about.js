@@ -12,6 +12,7 @@
   const avatar = up => { px.clearRect(0, 0, 16, 18); PX.sprite(px, up ? kit.DANCE_UP : kit.DANCE_SIDE, FIG, 4, 1, 1); };
 
   function open() {
+    VibeReels.track && VibeReels.track('action/about', 'opened about');
     clearTimeout(closeT);
     me.classList.remove('closing');
     me.hidden = false;

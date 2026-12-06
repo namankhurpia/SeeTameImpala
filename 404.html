@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lost in the current · See Tame Impala</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #fff1c9; font-family: 'Press Start 2P', monospace; }
+    body { display: grid; place-items: center; text-align: center; }
+    body::after { content: ''; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+    h1 { font-size: clamp(40px, 12vw, 120px); margin: 0; text-shadow: 4px 4px 0 #ff4fa3, 8px 8px 0 #6b2fa3; animation: g 2.4s steps(1) infinite; }
+    @keyframes g { 0%, 90%, 100% { transform: none; } 92% { transform: translate(-4px, 0); } 95% { transform: translate(3px, 0); } }
+    p { font-size: 11px; line-height: 2; opacity: .7; margin: 26px 20px; }
+    a { color: #5ee6d0; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>404</h1>
+    <p>lost in the current.<br>taking you back in <span id="n">5</span>…</p>
+    <a href="/">back to the trip →</a>
+  </div>
+  <script>
+    let n = 5; const el = document.getElementById('n');
+    const t = setInterval(() => { el.textContent = --n; if (n <= 0) { clearInterval(t); location.href = '/'; } }, 1000);
+  </script>
+</body>
+</html>

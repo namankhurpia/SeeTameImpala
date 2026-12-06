@@ -90,6 +90,10 @@
 
   const songs = [];
   const VR = window.VibeReels = { PX, songs, register(s) { songs.push(s); } };
+  // analytics events (GoatCounter, loaded from index.html; silently does nothing if blocked or offline)
+  VR.track = (path, title) => {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title: title || path, event: true }); } catch (e) { /* ignore */ }
+  };
 
   // ---------- built-in "next reel" placeholder: tv static ----------
   const SOON = {
@@ -239,7 +243,7 @@
           if (run || pos !== S.t || S.playing !== run) S.dirty = true;
           S.t = pos; S.playing = run;
           if (run) { S.waitSince = 0; hideNotice('autoplay'); }
-          if (run && st.duration > 60000 && pos >= total - 0.3 && !S.endFired) { S.endFired = true; setTimeout(nextInQueue, 700); }
+          if (run && st.duration > 60000 && pos >= total - 0.3 && !S.endFired) { S.endFired = true; VR.track('finished/' + song.slug, 'finished: ' + song.title); setTimeout(nextInQueue, 700); }
           return 'live';
         }
         if (S.waitSince && !S.hinted && n - S.waitSince > 4) {
@@ -255,7 +259,7 @@
           if (S.t >= total) {
             if (Q.list.length) {
               S.t = total - 0.001; S.playing = false;
-              if (!S.endFired) { S.endFired = true; setTimeout(nextInQueue, 300); }
+              if (!S.endFired) { S.endFired = true; VR.track('finished/' + song.slug, 'finished: ' + song.title); setTimeout(nextInQueue, 300); }
             } else { S.t = 0; S.base = 0; S.wall = n; S.preroll = true; S.captionIdx = -1; }
           }
           S.dirty = true;
@@ -416,6 +420,7 @@
       if (i === idx) return;
       const first = idx === -1;
       idx = i; song = reels[i];
+      if (S.started && !song.soon) VR.track('play/' + song.slug, 'play: ' + song.title);
       S.lastRendered.clear(); S.preroll = true; S.dirty = true; S.captionIdx = -1;
       S.t = 0; S.bpm = song.bpm; S.beatOffset = 0; S.syncOffset = 0;
       S.glitch = first ? 0 : 0.5;
@@ -593,7 +598,7 @@
     const home = $('home');
     function openHome() {
       home.classList.remove('hidden'); body.classList.add('on-home');
-      document.title = 'See Tame Impala · hear it, see it, feel it';
+      document.title = 'See Tame Impala · Psychedelic Pixel-Art Visualizer for Tame Impala Songs';
       $('homeBack').hidden = !S.started;
       markPlaying();
       VR.homeBg && VR.homeBg.start();
@@ -607,6 +612,8 @@
     function playFromHome(i, music = true) {
       buildQueue(i ?? playable[Math.floor(Math.random() * playable.length)]);
       const target = Q.list[0];
+      VR.track(i == null ? (music ? 'action/shuffle' : 'action/watch-silent') : 'action/pick-song', i == null ? 'shuffle play' : 'picked a song');
+      if (target === idx) VR.track('play/' + reels[target].slug, 'play: ' + reels[target].title);
       S.started = true;
       closeHome(); goFullscreen();
       S.mode = music && !SP.failed ? 'spotify' : 'free';
@@ -652,6 +659,7 @@
         const r = reels[ri], trip = r.trip || 1;
         const row = document.createElement('button');
         row.className = 'tr'; row.dataset.i = ri;
+        row.setAttribute('aria-label', `Play ${r.title} by ${r.artist}`);
         row.innerHTML = `<span class="num"><i class="n">${n + 1}</i><i class="p">▶</i><i class="eq"><b></b><b></b><b></b></i></span>` +
           `<span class="t-main"><span class="t-thumb"></span><span class="t-text"><span class="t-title"></span><span class="t-artist"></span></span></span>` +
           `<span class="col-album"></span><span class="col-trip">${'▮'.repeat(trip)}<i>${'▯'.repeat(Math.max(0, 5 - trip))}</i></span><span class="col-dur">${fmt(r.total)}</span>`;

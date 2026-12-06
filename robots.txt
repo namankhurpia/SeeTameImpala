@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /analytics/
+
+Sitemap: https://tameimpala.fun/sitemap.xml

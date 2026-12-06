@@ -1,0 +1,125 @@
+# See Tame Impala
+
+**hear it · see it · feel it**
+
+Live at **[tameimpala.fun](https://tameimpala.fun)**
+
+Tame Impala songs turned into living pixel art. Every frame is drawn live in your browser, in code: no video files, no stock footage. The music plays through Spotify's official player, and the visuals follow its exact position. Pause, skip or seek and the picture moves with the song.
+
+Each reel starts gentle and keeps building, moment by moment, until the last seconds explode.
+
+## The reels
+
+| # | Song | Trip | The story, told only in pixels |
+|---|------|------|--------------------------------|
+| 1 | The Less I Know The Better | ▮▮▮▯▯ | A rainy neon walk, two silhouettes through a lit window, a heart that cracks, a kaleidoscope of hearts, a rooftop moon that turns into a portal, a dance floor that dissolves into colour |
+| 2 | Let It Happen | ▮▮▮▮▮ | A night ocean, swept into a current of 1,500 particles, stuck in a skipping-record loop, rising, dissolving into light, then the flood |
+| 3 | New Person, Same Old Mistakes | ▮▮▮▮▯ | A reflection that lags behind, the new you stepping out of the mirror, shedding pixels, déjà vu, then a supernova |
+| 4 | Eventually | ▮▮▮▮▯ | A storm, a goodbye on a floating heart island, a river that forks, days flying by while each half-heart heals, then two whole hearts flying into the light |
+
+The trip level is how far a reel goes at its peak, not its order. Every reel climbs all the way to its last second.
+
+## Features
+
+- **Synced to Spotify.** The embedded Spotify player is the master clock, so the visuals always sit where the music is.
+- **Home page like a playlist.** Click a song to play it first, then everything else shuffled. When a song ends, the next one starts on its own.
+- **Fullscreen reels.** Scroll a little to jump to the next song.
+- **Idle mode.** Leave the mouse alone for 5 seconds and everything fades away except the picture. Move it and it all glitches back.
+- **Pixel-art pipeline.** Every scene renders at 320×180, then gets ordered dithering, a fixed palette, colour cycling, chromatic split, kaleidoscopes, feedback trails and melts.
+- **Respects reduced motion.** Shake, strobes and heavy glitches calm down if your system asks for less motion.
+
+## Controls
+
+| Key | Action |
+|-----|--------|
+| `space` | play / pause |
+| `↑` `↓` or scroll | previous / next reel |
+| `←` `→` | nudge the visuals 0.05s earlier or later |
+| `shift` + `←` `→` | skip 5 seconds |
+| `T` | tap along to the beat to lock the tempo |
+| `R` | reset tempo and sync |
+| `F` | fullscreen |
+| `H` / `esc` | home |
+| `?` | shortcuts |
+
+> To get the full songs, be logged in to Spotify in the same browser. Otherwise Spotify only plays a 30-second preview, and the page will tell you.
+
+## Run it locally
+
+It's a static site with no build step:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `index.html` directly also works.
+
+Handy for working on a reel: `?at=95` jumps straight to 1:35 with no music, and `?reel=let-it-happen&at=345` does the same on a specific reel.
+
+## How it's built
+
+```
+index.html          page shell: stage, HUD, home, about popup
+css/style.css       all styling
+js/engine.js        renderer, Spotify clock, reels, queue, home, idle mode
+js/kit.js           shared sprites (the walker, hearts) and effects
+js/homebg.js        the home page's pixel lava-lamp background
+js/about.js         the about-me popup
+songs/*.js          one file per song: its palette, timing and scenes
+```
+
+### Adding a song
+
+Each song is one file that registers itself with the engine. Copy an existing one, add a `<script>` tag for it in `index.html`, and it shows up in the playlist and the reels.
+
+```js
+VibeReels.register({
+  slug: 'song-slug',
+  title: 'Song Title',
+  artist: 'Tame Impala',
+  album: 'Album (Year)',
+  spotify: 'https://open.spotify.com/track/<id>',   // check the ID and length on open.spotify.com
+  bpm: 120,          // approximate; viewers can tap the real tempo with T
+  trip: 4,           // 1–5: how far this reel goes at its peak
+  cover: 200,        // second used for the cover art
+  accent: '#ff4fa3',
+  palette: [...fixedColours, ...cyclingColours],
+  cycleFrom: 8,      // palette entries from here on colour-cycle
+  scenes: [
+    {
+      caption: 'scene name',
+      dur: 45,                       // seconds; all durations add up to the track length
+      enter(ctx, e) { /* set up state in e.S */ },
+      draw(ctx, e)  { /* draw on a 320x180 canvas */ },
+      cycle: e => Math.floor(e.t * 4),   // optional colour-cycle phase
+      chroma: e => 1,                    // optional colour-split in pixels
+      shake: e => 0,                     // optional screen shake
+    },
+  ],
+});
+```
+
+Every `draw` gets an `e` with the song clock and beat values:
+
+- `t`: time in the song; `lt`: time in the scene; `p`: scene progress, 0–1
+- `beat`, `bp` (position within the beat), `kick` (pulse on each beat), `bar`, `bass`
+- `dt` (seconds since the last frame), `S` (the scene's own state), `total` (song length), `calm` (reduced motion)
+
+House rules for new reels:
+- No lyrics on screen.
+- Don't recreate official videos or artwork.
+- Build up every moment, and end epic.
+
+## Deploying
+
+This repo deploys from `main` with GitHub Pages. The `CNAME` file points it at `tameimpala.fun`. `.nojekyll` tells GitHub to serve the files as they are.
+
+## Credits
+
+Made by **[Naman Khurpia](https://github.com/namankhurpia)** with **Claude**.
+
+Unofficial fan project, not affiliated with Tame Impala. All music streams through Spotify's official player; nothing is hosted here. All visuals are original and generated in code.
+
+## License
+
+The code is released under the [MIT License](LICENSE). Song titles and music belong to their respective owners.

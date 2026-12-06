@@ -593,12 +593,14 @@
     const home = $('home');
     function openHome() {
       home.classList.remove('hidden'); body.classList.add('on-home');
+      document.title = 'See Tame Impala · hear it, see it, feel it';
       $('homeBack').hidden = !S.started;
       markPlaying();
       VR.homeBg && VR.homeBg.start();
     }
     function closeHome() {
       home.classList.add('hidden'); body.classList.remove('on-home');
+      document.title = `${song.title} · See Tame Impala`;
       VR.homeBg && VR.homeBg.stop();
       wake();
     }

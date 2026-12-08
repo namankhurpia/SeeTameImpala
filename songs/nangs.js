@@ -205,6 +205,7 @@
         const s = smooth(lt / POP), R0 = 36 + s * 120 + Math.sin(t * 3) * 3 + k * 4;
         const wx = 160 + Math.sin(t * 0.4) * 24 * (1 - s), wy = 92;
         c.drawImage(drawPlasma(S.Q, t * 0.5, mixRamp(DUSK, WHEEL, 0.75), { folds: 3, spin: 0.05, twist: 0.01, zoom: 1.4, shift: 0.02 }), 0, 0, 160, 90, 0, 0, W, H);
+        kaleido(c, S.fx, 6, t * 0.05, 0.3, 0);   // carry float's fold on, outside the bubble too
         c.save(); c.beginPath(); c.ellipse(wx, wy, R0 * 1.15, R0, 0, 0, TAU); c.clip();
         c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
         kaleido(c, S.fx, 8, t * 0.3, 0.3 + s * 0.3, t * 0.1);
@@ -256,7 +257,7 @@
       halo(c, 160, 96, 44);
       const up = bi % 2 === 0, jump = Math.round(k * 4);
       sprite(c, up ? DANCE_UP : DANCE_SIDE, q > 0.35 ? GLOW(t * 4) : FIG, 160 - 12, 72 - jump, 3, bi % 4 === 3);
-      if (lt - POP < 0.5) { c.globalAlpha = 1 - (lt - POP) * 2; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
+      if (lt - POP < 0.5 && !e.calm) { c.globalAlpha = 1 - (lt - POP) * 2; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
       if (!e.calm && e.bp < 0.07 && q > 0.3) { c.globalAlpha = 0.1 + q * 0.2; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
 
       const bloom = smooth(clamp((lt - (e.dur - 4)) / 2.5, 0, 1));

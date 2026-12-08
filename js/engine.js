@@ -609,6 +609,7 @@
     const home = $('home');
     function openHome() {
       home.classList.remove('hidden'); body.classList.add('on-home');
+      if (thumbPaint) { const f = thumbPaint; thumbPaint = null; setTimeout(f, 400); }
       document.title = 'See Tame Impala · Psychedelic Pixel-Art Visualizer for Tame Impala Songs';
       $('homeBack').hidden = !S.started;
       markPlaying();
@@ -692,6 +693,7 @@
       if (target === keep) { S.lastRendered = new Set(); S.preroll = true; } else S.lastRendered = keepRendered;
       return cv;
     }
+    let thumbPaint = null;   // set while thumbnails are waiting for home to reopen
     const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 180; return c; };
     function buildHome() {
       // each thumbnail renders real frames, which adds up with a whole album: show the
@@ -701,8 +703,12 @@
       covers.forEach(cv => cover.appendChild(cv));
       const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 250 }) : f => setTimeout(f, 30);
       let next = 0;
+      // snapshot() draws through the visible screen, so only paint while home covers it;
+      // if a reel is playing, pause the queue and pick it up again when home reopens
       const paint = () => {
+        thumbPaint = null;
         if (next >= playable.length) return;
+        if (!body.classList.contains('on-home')) { thumbPaint = paint; return; }
         const ri = playable[next], img = snapshot(reels[ri], reels[ri].cover ?? reels[ri].total * 0.6);
         slots[next].getContext('2d').drawImage(img, 0, 0);
         covers.forEach((cv, k) => { if (k % playable.length === next) cv.getContext('2d').drawImage(img, 0, 0); });

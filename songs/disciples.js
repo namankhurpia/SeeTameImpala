@@ -163,7 +163,6 @@
       const S = e.S, t = e.t, p = e.p, k = e.kick, bi = Math.floor(e.beat);
       drawPlasma(S.P, t * (0.7 + p), WHEEL, { folds: 6, spin: 0.2 + p * 0.4, twist: 0.012 + p * 0.01, zoom: 1.3 - p * 0.4, shift: 0.04 + p * 0.04, pull: k * 2 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-      c.globalAlpha = 0.3 * (1 - p); rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
       // rays from the centre
       c.save(); c.globalCompositeOperation = 'lighter';
       for (let j = 0; j < 18; j++) {

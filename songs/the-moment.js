@@ -298,7 +298,7 @@
       const S = e.S, t = e.t, p = e.p, i = I(e);
       rect(c, 0, 0, W, H, F.ink);
       vortex(c, e, S, p * 0.6);
-      kaleido(c, S.fx, 8, t * 0.15, 0.2 + 0.25 * p, t * 0.08);
+      kaleido(c, S.fx, 8, t * 0.15, 0.3 + 0.15 * p, t * 0.08);
       waveRows(c, 2 + i * 3, 0.05, t * 2.5);
       echo(c, S.fx, 1.03, 0.01, 0.2 + 0.15 * p);
       halo(c, 160, 90, 36);
@@ -365,7 +365,7 @@
           clock(c, 160 + Math.cos(a) * pu.r * 1.3, 90 + Math.sin(a) * pu.r, 3 + pu.r * 0.04, t * 3, t * 36, rc(pu.c + j), F.cream, F.ink);
         }
       }
-      kaleido(c, S.fx, 8 + 4 * Math.floor(q * 1.99), t * (0.2 + q * 0.3), 0.3 + 0.3 * q, t * 0.15);
+      kaleido(c, S.fx, 8 + 4 * Math.floor(q * 1.99), t * (0.2 + q * 0.3), 0.45 + 0.2 * q, t * 0.15);
       waveRows(c, 3 + q * 7 + e.bass * 3, 0.05, t * 4);
       echo(c, S.fx, 1.035 + q * 0.03, 0.02 + q * 0.02, 0.25 + q * 0.2);
 
@@ -389,7 +389,7 @@
           c.restore();
         }
       }
-      if (kk < 0.6) { c.globalAlpha = 1 - kk / 0.6; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
+      if (kk < 0.6 && !e.calm) { c.globalAlpha = 1 - kk / 0.6; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
       if (!e.calm && e.bp < 0.07 && q > 0.3) { c.globalAlpha = 0.1 + q * 0.2; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
       const bloom = smooth(clamp((lt - (e.dur - 5)) / 3, 0, 1));
       if (bloom > 0) { c.save(); c.globalCompositeOperation = 'lighter'; glow(c, 160, 90, 20 + bloom * 240, F.cream, bloom); c.restore(); }

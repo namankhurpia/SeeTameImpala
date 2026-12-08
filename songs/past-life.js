@@ -11,7 +11,8 @@
  *   red light   rain slows, stops in mid-air, and falls upward; the car alongside glows
  *   flashback   film frames of bright memories; the strip waves, doubles, spins
  *   the call    a ringing phone floods the dark room with colour
- *   past life   present and past split by a turning seam; the two of him merge
+ *   past life   present and past split by a turning seam; the past keeps growing
+ *               until it swallows the present, and the two of him merge
  *
  * Scene lengths add up to the track's 3:48. Boundaries are approximate.
  */
@@ -236,7 +237,7 @@
       // grain and scratches
       for (let n = 0; n < 60 + i * 120; n++) rect(c, Math.random() * W, Math.random() * H, 1, 1, Math.random() < 0.5 ? F.cream : F.ink);
       if (Math.random() < 0.3 + i * 0.4) rect(c, Math.random() * W, 0, 1, H, F.pale);
-      if (e.bp < 0.05) { c.globalAlpha = 0.12; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
+      if (e.bp < 0.05 && !e.calm) { c.globalAlpha = 0.12; rect(c, 0, 0, W, H, F.cream); c.globalAlpha = 1; }
 
       kaleido(c, S.fx, 6, t * 0.1, clamp((p - 0.7) * 1.2, 0, 0.35), 0);
       waveRows(c, i * 3, 0.05, t * 2);
@@ -253,9 +254,9 @@
       const S = e.S, t = e.t, p = e.p, i = I(e), k = e.kick;
       const ringing = e.beat % 4 < 2;
       // colour floods out of the phone, wider every second
-      drawPlasma(S.P, t * 0.8, mixRamp(GREY, WHEEL, 0.35 + 0.65 * p), { folds: 8, spin: 0.15 + p * 0.3, twist: 0.015, zoom: 1.2, shift: 0.04, pull: k * 2 });
+      drawPlasma(S.P, t * 0.8, mixRamp(GREY, WHEEL, 0.6 + 0.4 * p), { folds: 8, spin: 0.15 + p * 0.3, twist: 0.015, zoom: 1.2, shift: 0.04, pull: k * 2 });
       rect(c, 0, 0, W, H, F.night);
-      const fr = 30 + smooth(p) * 220 + k * 8;
+      const fr = 90 + smooth(p) * 200 + k * 8;
       c.save(); c.beginPath(); c.arc(160, 110, fr, 0, TAU); c.clip();
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
       c.restore();
@@ -277,6 +278,7 @@
         s ? c.lineTo(x, y) : c.moveTo(x, y);
       }
       c.stroke();
+      kaleido(c, S.fx, 6, t * 0.1, 0.35 + 0.1 * p, t * 0.05);
       // table + phone (rattling while it rings)
       rect(c, 100, 126, 120, 6, F.dim); rect(c, 108, 132, 4, 48, F.deep); rect(c, 208, 132, 4, 48, F.deep);
       const jx = ringing ? Math.round(Math.sin(t * 60) * 1.5) : 0;
@@ -308,18 +310,20 @@
       for (let x = 0; x < W; x += 22) rect(c, x, 100 + hash(x) * 30, 20, 80, F.deep);
       // the past: full colour, on the far side of a turning seam
       drawPlasma(S.P, t * (0.8 + p), WHEEL, { folds: 8, spin: 0.3 + p * 0.4, twist: 0.015 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.05 + p * 0.04, pull: k * 2 });
+      // the seam turns, and the past's side keeps growing until it swallows the present
       const th = t * (0.15 + p * 0.9), ux = Math.cos(th), uy = Math.sin(th);
+      const off = 60 + smooth(p) * 340, bx = 160 + uy * off, by = 90 - ux * off;
       c.save(); c.beginPath();
-      c.moveTo(160 - ux * 400, 90 - uy * 400); c.lineTo(160 + ux * 400, 90 + uy * 400);
-      c.lineTo(160 + ux * 400 - uy * 400, 90 + uy * 400 + ux * 400); c.lineTo(160 - ux * 400 - uy * 400, 90 - uy * 400 + ux * 400);
+      c.moveTo(bx - ux * 500, by - uy * 500); c.lineTo(bx + ux * 500, by + uy * 500);
+      c.lineTo(bx + ux * 500 - uy * 900, by + uy * 500 + ux * 900); c.lineTo(bx - ux * 500 - uy * 900, by - uy * 500 + ux * 900);
       c.closePath(); c.clip();
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
       c.restore();
       // the seam itself
       c.strokeStyle = F.cream; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(160 - ux * 400, 90 - uy * 400); c.lineTo(160 + ux * 400, 90 + uy * 400); c.stroke();
+      c.beginPath(); c.moveTo(bx - ux * 500, by - uy * 500); c.lineTo(bx + ux * 500, by + uy * 500); c.stroke();
 
-      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.1 + p * 0.3), 0.15 + 0.45 * p, t * 0.12);
+      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.1 + p * 0.3), 0.45 + 0.25 * p, t * 0.12);
       waveRows(c, 2 + p * 7 + e.bass * 3, 0.05, t * 3);
       echo(c, S.fx, 1.02 + p * 0.04, 0.01 + p * 0.02, 0.2 + 0.25 * p);
 

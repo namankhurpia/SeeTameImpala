@@ -259,7 +259,7 @@
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, i = I(e), k = e.kick;
       // the sky (top half), which the sea will reflect
-      drawPlasma(S.P, t * 0.5, mixRamp(DUSK, WHEEL, clamp((p - 0.25) * 1.1, 0, 0.75)), { folds: 2, spin: 0.02, twist: 0.002, zoom: 0.6, shift: 0.02 });
+      drawPlasma(S.P, t * 0.5, mixRamp(DUSK, WHEEL, 0.3 + 0.45 * p), { folds: 2, spin: 0.02, twist: 0.002, zoom: 0.6, shift: 0.02 });
       c.drawImage(S.P.sc, 0, 0, 160, 45, 0, 0, W, 90);
       drawStars(c, S.stars, t, F.cream, rc(t));
       // aurora curtains
@@ -297,7 +297,7 @@
       }
       c.globalAlpha = 1;
       waveRows(c, 1 + i * 4 + e.bass * 2, 0.12, t * 3, 92, H);
-      kaleido(c, S.fx, 6, t * 0.06, clamp((p - 0.55) * 0.7, 0, 0.3), 0);
+      kaleido(c, S.fx, 6, t * 0.06, 0.22 + 0.1 * p, 0);
       echo(c, S.fx, 1.01, 0, 0.15 + 0.15 * i);
     },
   });
@@ -313,7 +313,7 @@
     },
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, k = e.kick;
-      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, WHEEL, 0.35 + 0.45 * p), { folds: 6, spin: 0.15 + p * 0.4, twist: 0.012 + p * 0.01, zoom: 1.3 - p * 0.5, shift: 0.04 + p * 0.04, pull: k * 2 });
+      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, WHEEL, 0.75 + 0.25 * p), { folds: 6, spin: 0.15 + p * 0.4, twist: 0.012 + p * 0.01, zoom: 1.3 - p * 0.5, shift: 0.04 + p * 0.04, pull: k * 2 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
 
       // light streaks (traffic, everywhere) rushing out of the centre
@@ -337,10 +337,11 @@
       };
       for (let j = 160; j >= 0; j--) {
         const s = j / 160, [x, y] = at(s), w = 3 + (1 - s) * 26;
+        rect(c, x - w / 2 - 1, y - w / 4 - 1, w + 2, Math.max(1, w / 2) + 2, F.ink);   // outline, so it reads on the bright sky
         rect(c, x - w / 2, y - w / 4, w, Math.max(1, w / 2), rc(s * 30 - t * 5));
         if (j % 4 === 0) rect(c, x - 1, y - 1, 2, 1, F.cream);
       }
-      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.1 + p * 0.3), 0.2 + 0.4 * p, t * 0.1);
+      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.1 + p * 0.3), 0.32 + 0.3 * p, t * 0.1);
       waveRows(c, 2 + p * 7 + e.bass * 3, 0.05, t * 3.5);
       echo(c, S.fx, 1.025 + p * 0.04, 0.01 + p * 0.03, 0.25 + 0.25 * p);
 
@@ -362,7 +363,7 @@
     spotify: 'https://open.spotify.com/track/0xtIp0lgccN85GfGOekS5L',
     bpm: 84,   // approximate; press T to tap the real tempo in
     trip: 3,
-    cover: 150,
+    cover: 130,
     accent: '#ff7aa0',
     blurb: 'A long night drive out of an old life. The past shrinks in the mirror, seasons flip past, the road runs into a mirror sea, and then lifts off as a rainbow spiral into the sky.',
     dither: 28,

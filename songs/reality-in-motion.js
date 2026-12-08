@@ -199,7 +199,7 @@
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, i = I(e), k = e.kick;
       S.x += (60 + p * 120) * e.dt;
-      drawPlasma(S.P, t * 0.7, mixRamp(DUSK, WHEEL, 0.45 + 0.45 * p), { folds: 6, spin: 0.15 + p * 0.3, twist: 0.012, zoom: 1.3 - p * 0.3, shift: 0.04, pull: k * 1.5 });
+      drawPlasma(S.P, t * 0.7, mixRamp(DUSK, WHEEL, 0.6 + 0.3 * p), { folds: 6, spin: 0.15 + p * 0.3, twist: 0.012, zoom: 1.3 - p * 0.3, shift: 0.04, pull: k * 1.5 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
       // the hills come loose and tilt
       c.save(); c.translate(160, 140); c.rotate(Math.sin(t * 0.4) * (0.08 + p * 0.3)); c.translate(-160, -140);
@@ -221,7 +221,7 @@
         carriage(c, 46, 26, rc(j * 3 + t * 2), true);
         c.restore();
       }
-      kaleido(c, S.fx, 6, t * 0.08, 0.1 + 0.3 * p, t * 0.05);
+      kaleido(c, S.fx, 6, t * 0.08, 0.35 + 0.15 * p, t * 0.05);
       waveRows(c, 2 + i * 3 + e.bass * 2, 0.05, t * 3);
       echo(c, S.fx, 1.015 + p * 0.02, 0.005 + p * 0.01, 0.15 + 0.25 * p);
     },
@@ -235,9 +235,8 @@
     enter(c, e) { Object.assign(e.S, { fx: makeFx(), P: makeHalf(), z: 0, stars: makeStars(120, 44, 180), flash: 0, lastGate: 0 }); },
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, k = e.kick, bi = Math.floor(e.beat);
-      drawPlasma(S.P, t * (0.7 + p), mixRamp(DUSK, WHEEL, 0.6 + 0.4 * p), { folds: 8, spin: 0.25 + p * 0.4, twist: 0.015 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.05 + p * 0.04, pull: k * 2 });
+      drawPlasma(S.P, t * (0.7 + p), mixRamp(DUSK, WHEEL, 0.9 + 0.1 * p), { folds: 8, spin: 0.25 + p * 0.4, twist: 0.015 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.05 + p * 0.04, pull: k * 2 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-      c.globalAlpha = 0.3 * (1 - p); rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
       drawStars(c, S.stars, t * 3, F.cream, rc(t));
       // gates of light rushing at us; a flash as we pass each one
       S.z += (0.35 + p * 0.9) * e.dt;
@@ -258,7 +257,7 @@
       // the rails ahead
       c.strokeStyle = F.cream; c.lineWidth = 1;
       c.beginPath(); c.moveTo(160, 86); c.lineTo(120, H); c.moveTo(160, 86); c.lineTo(200, H); c.stroke();
-      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.12 + p * 0.3), 0.2 + 0.4 * p, t * 0.12);
+      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 3.99), t * (0.12 + p * 0.3), 0.5 + 0.3 * p, t * 0.12);
       waveRows(c, 2 + p * 7 + e.bass * 3, 0.05, t * 3.5);
       echo(c, S.fx, 1.03 + p * 0.04, 0.01 + p * 0.02, 0.25 + 0.2 * p);
       // the back of the last carriage, and him on the roof, arms up

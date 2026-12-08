@@ -188,7 +188,7 @@
     enter(c, e) { Object.assign(e.S, { fx: makeFx(), P: makeHalf(), stars: makeStars(80, 12, 180) }); },
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, i = I(e), k = e.kick, lt = e.lt;
-      drawPlasma(S.P, t * 0.5, mixRamp(DUSK, COOL, 0.15 + 0.6 * p), { folds: 5, spin: 0.08 + p * 0.2, twist: 0.01, zoom: 1.4, shift: 0.03 });
+      drawPlasma(S.P, t * 0.5, mixRamp(DUSK, COOL, 0.45 + 0.35 * p), { folds: 5, spin: 0.08 + p * 0.2, twist: 0.01, zoom: 1.4, shift: 0.03 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
       drawStars(c, S.stars, t, F.cream, F.plum);
       const grow = smooth(clamp(lt / 8, 0, 1)), bloom = smooth(clamp((lt - 6) / (e.dur - 10), 0, 1));
@@ -211,7 +211,7 @@
         }
       }
       circle(c, cx, cy, 3 + bloom * 6, F.cream);
-      kaleido(c, S.fx, 6, t * 0.08, clamp((p - 0.45) * 0.8, 0, 0.35), t * 0.05);
+      kaleido(c, S.fx, 6, t * 0.08, 0.25 + 0.15 * p, t * 0.05);
       waveRows(c, 1 + i * 3, 0.05, t * 2);
       echo(c, S.fx, 1.012, 0.004, 0.15 + 0.2 * i);
       // him, small, looking up at it
@@ -231,9 +231,8 @@
     },
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, k = e.kick;
-      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, COOL, 0.6 + 0.4 * p), { folds: 8, spin: 0.2 + p * 0.4, twist: 0.014 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.04 + p * 0.04, pull: k * 2 });
+      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, COOL, 0.8 + 0.2 * p), { folds: 8, spin: 0.2 + p * 0.4, twist: 0.014 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.04 + p * 0.04, pull: k * 2 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-      c.globalAlpha = 0.35 * (1 - p); rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
       drawStars(c, S.stars, t * 2, F.cream, rc(t));
       // beams scattering off the giant ball
       c.save(); c.globalCompositeOperation = 'lighter';
@@ -252,7 +251,7 @@
         c.fillStyle = (q.c | 0) % 3 ? F.rose : rc(q.c + t * 2);
         c.beginPath(); c.ellipse(x, y, 3, 1.6, q.a * 2, 0, TAU); c.fill();
       }
-      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 2.99), t * (0.12 + p * 0.3), 0.2 + 0.4 * p, t * 0.1);
+      kaleido(c, S.fx, 6 + 2 * Math.floor(p * 2.99), t * (0.12 + p * 0.3), 0.4 + 0.25 * p, t * 0.1);
       waveRows(c, 2 + p * 6 + e.bass * 2, 0.05, t * 3);
       echo(c, S.fx, 1.02 + p * 0.04, 0.008 + p * 0.02, 0.2 + 0.25 * p);
       // the two of them, floating, still slow-dancing

@@ -224,9 +224,8 @@
     enter(c, e) { Object.assign(e.S, { fx: makeFx(), P: makeHalf() }); },
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, lt = e.lt, k = e.kick, bi = Math.floor(e.beat);
-      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, WHEEL, 0.55 + 0.45 * p), { folds: 8, spin: 0.2 + p * 0.4, twist: 0.014 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.04 + p * 0.04, pull: k * 2 });
+      drawPlasma(S.P, t * (0.6 + p), mixRamp(DUSK, WHEEL, 0.7 + 0.3 * p), { folds: 8, spin: 0.2 + p * 0.4, twist: 0.014 + p * 0.01, zoom: 1.2 - p * 0.4, shift: 0.04 + p * 0.04, pull: k * 2 });
       c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-      c.globalAlpha = 0.3 * (1 - p); rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
       // warm rays
       c.save(); c.globalCompositeOperation = 'lighter';
       for (let j = 0; j < 20; j++) {
@@ -250,7 +249,7 @@
           } else eye(c, x, y, 2, Math.sin(t * 2 + j) > 0.9 ? 0.15 : 1, 160, 88, rc(j));
         }
       }
-      kaleido(c, S.fx, 8 + 4 * Math.floor(p * 1.99), t * (0.12 + p * 0.25), 0.2 + 0.4 * p, t * 0.1);
+      kaleido(c, S.fx, 8 + 4 * Math.floor(p * 1.99), t * (0.12 + p * 0.25), 0.3 + 0.35 * p, t * 0.1);
       waveRows(c, 2 + p * 6 + e.bass * 2, 0.05, t * 3);
       echo(c, S.fx, 1.02 + p * 0.04, 0.008 + p * 0.02, 0.2 + 0.25 * p);
       // the two of them, floating up together, hand in hand

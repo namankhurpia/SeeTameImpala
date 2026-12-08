@@ -30,6 +30,9 @@
   const N = R.length;
   const rc = i => R[((Math.floor(i) % N) + N) % N];
   const WHEEL = ramp(R.concat([R[0]]));
+  const DUSK = ramp([F.night, F.deep, F.dim, F.deep, F.night, F.dim, F.deep, F.night]);
+  // fade psychedelia in through the colour ramp itself (alpha-fading plasma over dark goes muddy)
+  const mixRamp = (A, B, f) => A.map((v, i) => v + (B[i] - v) * f);
   const FIG = { h: F.hair, s: F.skin, j: F.jacket, p: F.navy, b: F.cream };
   const GLOW = k => ({ h: rc(k), s: rc(k + 3), j: rc(k + 6), p: rc(k + 9), b: F.cream });
 
@@ -141,9 +144,8 @@
     draw(c, e) {
       const S = e.S, t = e.t, p = e.p, i = I(e);
       rect(c, 0, 0, W, H, F.ink);
-      drawPlasma(S.P, t * 0.5, WHEEL, { folds: 3, spin: 0.05, twist: 0.004 + p * 0.006, zoom: 1.8 - p * 0.4, shift: 0.02 });
-      c.globalAlpha = 0.55 + 0.3 * p; c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-      c.globalAlpha = 0.25; rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
+      drawPlasma(S.P, t * 0.5, mixRamp(DUSK, WHEEL, 0.08 + 0.6 * p), { folds: 3, spin: 0.05, twist: 0.004 + p * 0.006, zoom: 1.8 - p * 0.4, shift: 0.02 });
+      c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
 
       // the world sinks past as he rises
       const rise = 24 + i * 40;
@@ -188,7 +190,7 @@
     enter(c, e) {
       const r = rng(9);
       Object.assign(e.S, {
-        P: makeHalf(), fx: makeFx(), buf: spriteBuf(), burst: [], popped: false,
+        P: makeHalf(), Q: makeHalf(), fx: makeFx(), buf: spriteBuf(), burst: [], popped: false,
         tun: Array.from({ length: 120 }, () => ({ x: (r() - 0.5) * 2.4, y: (r() - 0.5) * 1.6, z: 0.1 + r() * 0.9, c: r() * N, r: 0.06 + r() * 0.1 })),
       });
     },
@@ -202,8 +204,7 @@
         // the giant bubble, swelling around him
         const s = smooth(lt / POP), R0 = 36 + s * 120 + Math.sin(t * 3) * 3 + k * 4;
         const wx = 160 + Math.sin(t * 0.4) * 24 * (1 - s), wy = 92;
-        c.globalAlpha = 0.75; c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
-        c.globalAlpha = 0.35; rect(c, 0, 0, W, H, F.ink); c.globalAlpha = 1;
+        c.drawImage(drawPlasma(S.Q, t * 0.5, mixRamp(DUSK, WHEEL, 0.75), { folds: 3, spin: 0.05, twist: 0.01, zoom: 1.4, shift: 0.02 }), 0, 0, 160, 90, 0, 0, W, H);
         c.save(); c.beginPath(); c.ellipse(wx, wy, R0 * 1.15, R0, 0, 0, TAU); c.clip();
         c.drawImage(S.P.sc, 0, 0, 160, 90, 0, 0, W, H);
         kaleido(c, S.fx, 8, t * 0.3, 0.3 + s * 0.3, t * 0.1);

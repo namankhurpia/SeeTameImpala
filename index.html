@@ -200,6 +200,15 @@
       <button class="icon-btn" id="downBtn" title="Next reel (↓)" aria-label="Next reel">↓</button>
     </aside>
 
+    <div class="nudge" id="nudge" aria-label="Line up with the song">
+      <button class="icon-btn" data-d="-5">−5</button>
+      <button class="icon-btn" data-d="-1">−1</button>
+      <button class="icon-btn" data-d="1">+1</button>
+      <button class="icon-btn" data-d="5">+5</button>
+      <button class="icon-btn" id="nudgeZero" title="Restart at 0:00">↺</button>
+      <button class="icon-btn" id="nudgeSync" title="Sync again">♪</button>
+    </div>
+
     <div class="dock" id="dock">
       <div class="embed-wrap"><div id="spotifyEmbed"></div></div>
       <a class="dock-link" id="spotifyLink" target="_blank" rel="noopener">Open in Spotify ↗</a>
@@ -266,6 +275,35 @@
       </section>
 
       <footer class="home-foot">Music streams through Spotify's official player. Unofficial fan project, not affiliated with Tame Impala.</footer>
+    </div>
+  </div>
+
+  <!-- phones: play the song in the Spotify app, then line the visuals up -->
+  <div class="sync-sheet" id="syncSheet" role="dialog" aria-modal="true" aria-labelledby="syncTitle" hidden>
+    <div class="sync-card">
+      <p class="sync-eyebrow">now playing</p>
+      <h3 id="syncTitle"></h3>
+      <p class="sync-why">On phones, Spotify only lets websites play previews. So the music plays in your Spotify app, and the visuals ride along with it.</p>
+      <div class="sync-step open-step">
+        <b class="n">1</b>
+        <a class="sync-btn" id="syncOpen" target="_blank" rel="noopener">Open in Spotify &amp; hit play ↗</a>
+      </div>
+      <div class="sync-step go-step">
+        <b class="n">2</b>
+        <button class="go-btn" id="syncGo">Back here? Start the visuals ▶</button>
+      </div>
+      <p class="sync-tip">Off by a bit? Use the <b>−5 −1 +1 +5</b> buttons on screen. <b>↺</b> restarts at 0:00, so tap it right as the song starts.</p>
+      <button class="sync-silent" id="syncSilent">or just watch without music</button>
+    </div>
+  </div>
+
+  <!-- phones held upright: ask to turn sideways (the visuals don't change) -->
+  <div class="rotate" id="rotate" aria-live="polite">
+    <div>
+      <div class="phone-ico" aria-hidden="true"><span></span></div>
+      <p class="rotate-big">turn your phone</p>
+      <p class="rotate-small">the trip is wider sideways</p>
+      <button class="rotate-ok-btn" id="rotateOk">keep it upright</button>
     </div>
   </div>
 

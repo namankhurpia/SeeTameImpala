@@ -149,6 +149,10 @@
     const outImg = out.createImageData(W, H), od = outImg.data;
     const now = () => performance.now() / 1000;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // phones: Spotify's embed only plays 30s previews there (third-party login cookies are blocked),
+    // so music plays in the Spotify app and the visuals are lined up by hand (?mobile=1 forces this)
+    const PHONE = params.get('mobile') === '1' || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
+    document.body.classList.toggle('phone', PHONE);
 
     let song = reels[0], idx = -1;
     const S = {
@@ -361,7 +365,11 @@
     function freePlay(t) { S.t = t; S.base = t; S.wall = now(); S.playing = true; S.preroll = true; S.dirty = true; S.captionIdx = -1; }
     function goFullscreen() {
       const el = document.documentElement;
-      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen()
+          .then(() => { if (PHONE && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); })
+          .catch(() => {});
+      }
     }
     function toggleFs() {
       if (document.fullscreenElement) document.exitFullscreen();
@@ -412,7 +420,8 @@
       sec.querySelector('h2').textContent = r.title;
       sec.querySelector('.artist').textContent = [r.artist, r.album].filter(Boolean).join(' · ');
       sec.querySelector('.blurb').textContent = r.blurb || '';
-      sec.addEventListener('click', ev => { if (!ev.target.closest('a,button')) togglePlay(); });
+      // on phones a tap just brings the controls back; pausing the picture would drift from the Spotify app
+      sec.addEventListener('click', ev => { if (!ev.target.closest('a,button') && !PHONE) togglePlay(); });
       reelsEl.appendChild(sec);
     });
 
@@ -444,6 +453,7 @@
       });
       hideNotice(song.soon ? undefined : 'autoplay'); $('dock').classList.remove('nudge');
       if (S.mode === 'free') freePlay(0);
+      if (S.appSync && S.started) { if (song.soon) closeSyncSheet(); else { S.playing = false; openSyncSheet(); } }
       if (SP.ctrl && !first) {
         if (song.uri) {
           SP.ctrl.loadUri(song.uri); SP.loaded = song.uri;
@@ -473,12 +483,12 @@
       $('time').textContent = song.soon ? '' : `${fmt(show ? S.t : 0)} / ${fmt(song.total)}`;
       const icon = S.playing && !attract ? '❚❚' : '▶';
       if ($('playBtn').textContent !== icon) $('playBtn').textContent = icon;
-      const label = song.soon ? '' : S.mode === 'spotify' ? (SP.st && SP.st.uri === song.uri ? 'synced to spotify' : 'waiting for spotify…') : S.mode === 'free' ? 'no music · own clock' : '';
+      const label = song.soon ? '' : S.appSync ? 'synced by hand · use ±' : S.mode === 'spotify' ? (SP.st && SP.st.uri === song.uri ? 'synced to spotify' : 'waiting for spotify…') : S.mode === 'free' ? 'no music · own clock' : '';
       if ($('syncState').textContent !== label) $('syncState').textContent = label;
       $('syncState').dataset.mode = S.mode;
     }
     function syncHome() {
-      $('spStatus').textContent = SP.failed ? 'Spotify player unavailable: visuals only' : SP.ok ? '' : 'connecting to Spotify…';
+      $('spStatus').textContent = PHONE ? 'music plays in your Spotify app' : SP.failed ? 'Spotify player unavailable: visuals only' : SP.ok ? '' : 'connecting to Spotify…';
     }
     let capTimer;
     function showCaption(text) {
@@ -586,6 +596,7 @@
       if (i === idx) {
         S.endFired = false; S.captionIdx = -1;
         if (S.mode === 'spotify' && SP.ok) SP.ctrl.restart(); else freePlay(0);
+        if (S.appSync) { S.playing = false; openSyncSheet(); }
       } else reelsEl.scrollTo({ top: i * reelsEl.clientHeight, behavior: 'smooth' });
       updateUpNext();
     }
@@ -616,7 +627,8 @@
       if (target === idx) VR.track('play/' + reels[target].slug, 'play: ' + reels[target].title);
       S.started = true;
       closeHome(); goFullscreen();
-      S.mode = music && !SP.failed ? 'spotify' : 'free';
+      S.appSync = PHONE && music;
+      S.mode = music && !SP.failed && !PHONE ? 'spotify' : 'free';
       S.waitSince = now(); S.hinted = false;
       if (target !== idx) {
         reelsEl.scrollTop = target * reelsEl.clientHeight;
@@ -627,8 +639,39 @@
         if (S.mode === 'spotify') { if (SP.ok) SP.ctrl.restart(); else SP.pendingPlay = true; }
         else freePlay(0);
       }
+      if (S.appSync) { S.playing = false; openSyncSheet(); }
       markPlaying();
     }
+
+    // ---------- phones: play in the Spotify app, line the visuals up by hand ----------
+    function openSyncSheet() {
+      const sh = $('syncSheet');
+      $('syncTitle').textContent = song.title;
+      $('syncOpen').href = song.spotify;
+      S.leftAt = 0;
+      sh.classList.remove('step2');
+      sh.hidden = false;
+    }
+    function closeSyncSheet() { $('syncSheet').hidden = true; }
+    $('syncOpen').addEventListener('click', () => { S.leftAt = now(); $('syncSheet').classList.add('step2'); });
+    $('syncGo').addEventListener('click', () => {
+      // guess where the song is: time since they left for the app, minus a few seconds to press play
+      const est = S.leftAt ? clamp(now() - S.leftAt - 3, 0, song.total - 5) : 0;
+      closeSyncSheet();
+      freePlay(est);
+      toast(est > 1 ? `lined up at ${fmt(est)} · nudge with ± if it's off` : 'go! nudge with ± if it\'s off');
+      wake();
+    });
+    $('syncSilent').addEventListener('click', () => { S.appSync = false; closeSyncSheet(); freePlay(0); });
+    document.querySelectorAll('#nudge [data-d]').forEach(b => b.addEventListener('click', () => {
+      const d = +b.dataset.d;
+      seekTo(S.t + d);
+      if (!S.playing && S.mode === 'free') { S.base = S.t; S.wall = now(); S.playing = true; }
+      toast(`${d > 0 ? '+' : '−'}${Math.abs(d)}s`);
+    }));
+    $('nudgeZero').addEventListener('click', () => { freePlay(0); toast('restarted · tap this right as the song starts'); });
+    $('nudgeSync').addEventListener('click', openSyncSheet);
+    $('rotateOk').addEventListener('click', () => body.classList.add('rotate-ok'));
     function markPlaying() {
       document.querySelectorAll('.tr[data-i]').forEach(r => r.classList.toggle('playing', S.started && +r.dataset.i === idx));
     }

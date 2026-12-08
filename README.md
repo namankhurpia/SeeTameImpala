@@ -28,6 +28,16 @@ The trip level is how far a reel goes at its peak, not its order. Every reel cli
 - **Pixel-art pipeline.** Every scene renders at 320×180, then gets ordered dithering, a fixed palette, colour cycling, chromatic split, kaleidoscopes, feedback trails and melts.
 - **Respects reduced motion.** Shake, strobes and heavy glitches calm down if your system asks for less motion.
 
+## On phones
+
+Phone browsers block Spotify's login inside embedded players, so the embed only plays 30-second previews there. On phones the site plays the song in the **Spotify app** instead:
+
+1. Tap a song. A sheet asks you to **open it in Spotify and hit play**.
+2. Come back and tap **Start the visuals**. The site guesses where the song is from how long you were away.
+3. Fine-tune with the on-screen **−5 −1 +1 +5** buttons. **↺** restarts at 0:00, so tap it right as the song starts.
+
+Held upright, the reels ask you to turn your phone sideways (the visuals don't change). On Android, going fullscreen also locks to landscape. Add `?mobile=1` to the address to test phone mode on a computer.
+
 ## Controls
 
 | Key | Action |

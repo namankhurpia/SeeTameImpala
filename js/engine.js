@@ -339,7 +339,7 @@
           document.body.classList.add('sp-ok');
           syncHome();
           let delay = 0;
-          if (song.uri && SP.loaded !== song.uri) { ctrl.loadUri(song.uri); SP.loaded = song.uri; delay = 700; }
+          if (song.uri && SP.loaded !== song.uri) { ctrl.loadUri(song.uri); SP.loaded = song.uri; SP.loadAt = now(); SP.fixes = 0; delay = 700; }
           if (SP.pendingPlay) { SP.pendingPlay = false; setTimeout(() => ctrl.play(), delay); }
         });
         ctrl.addListener('playback_update', ev => {
@@ -348,6 +348,14 @@
           if (d.duration > 0 && d.duration < 60000 && d.playingURI === song.uri && !SP.previewWarned) {
             SP.previewWarned = true;
             showNotice('preview', 'Spotify is only playing a 30-second preview, so the visuals can’t line up with the full song. Log in at open.spotify.com in this browser, then reload.');
+          }
+          // safety net: if Spotify is still playing another track well after we asked for this
+          // reel's song (a dropped loadUri), ask again, a couple of times at most
+          if (S.mode === 'spotify' && song.uri && d.playingURI && d.playingURI !== song.uri && !d.isPaused &&
+              now() - (SP.loadAt || 0) > 2.5 && (SP.fixes || 0) < 2) {
+            SP.fixes = (SP.fixes || 0) + 1; SP.loadAt = now();
+            ctrl.loadUri(song.uri); SP.loaded = song.uri;
+            const want = song.uri; setTimeout(() => { if (song.uri === want) ctrl.play(); }, 700);
           }
           S.dirty = true;
         });
@@ -454,9 +462,10 @@
       hideNotice(song.soon ? undefined : 'autoplay'); $('dock').classList.remove('nudge');
       if (S.mode === 'free') freePlay(0);
       if (S.appSync && S.started) { if (song.soon) closeSyncSheet(); else { S.playing = false; openSyncSheet(); } }
-      if (SP.ctrl && !first) {
+      if (SP.ctrl && !SP.ok && !first) { if (S.mode === 'spotify') SP.pendingPlay = true; }   // not ready: the ready handler loads song.uri
+      else if (SP.ctrl && !first) {
         if (song.uri) {
-          SP.ctrl.loadUri(song.uri); SP.loaded = song.uri;
+          SP.ctrl.loadUri(song.uri); SP.loaded = song.uri; SP.loadAt = now(); SP.fixes = 0;
           if (S.mode === 'spotify') {
             S.waitSince = now(); S.hinted = false;
             const want = song.uri;
@@ -470,13 +479,13 @@
     // Pin the reels to the current song. Going fullscreen (animated on macOS) or any resize
     // changes the reel height while scrollTop still holds idx * the OLD height; reading the
     // position mid-resize picked a neighbouring reel, worse the further down the list.
-    function alignReels() {
-      scrollLock = now() + 0.6; clearTimeout(scrollT);
+    function alignReels(lock = 0.6) {
+      scrollLock = Math.max(scrollLock, now() + lock); clearTimeout(scrollT);
       if (idx >= 0) reelsEl.scrollTop = idx * reelsEl.clientHeight;
     }
-    addEventListener('resize', alignReels);
-    document.addEventListener('fullscreenchange', alignReels);
-    document.addEventListener('webkitfullscreenchange', alignReels);
+    addEventListener('resize', () => alignReels());
+    document.addEventListener('fullscreenchange', () => alignReels());
+    document.addEventListener('webkitfullscreenchange', () => alignReels());
     reelsEl.addEventListener('scroll', () => {
       clearTimeout(scrollT);
       // our own jump or a resize, not the user scrolling: once it settles, put the current reel back
@@ -645,7 +654,7 @@
       S.waitSince = now(); S.hinted = false;
       if (target !== idx) {
         loadReel(target);
-        alignReels();
+        alignReels(1.6);   // leftover trackpad momentum from scrolling the playlist must not change the song
         if (S.mode === 'spotify' && !SP.ok) SP.pendingPlay = true;
       } else {
         S.endFired = false; S.captionIdx = -1;
@@ -755,7 +764,7 @@
     // ---------- go ----------
     const startIdx = Math.max(0, reels.findIndex(r => r.slug === params.get('reel')));
     loadReel(startIdx);
-    if (startIdx) requestAnimationFrame(alignReels);
+    if (startIdx) requestAnimationFrame(() => alignReels());
     buildHome();
     syncHome();
     // deep link for previewing: ?at=95 starts the visuals (no music) at 1:35

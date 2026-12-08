@@ -466,9 +466,21 @@
       }
     }
 
-    let scrollT;
+    let scrollT, scrollLock = 0;
+    // Pin the reels to the current song. Going fullscreen (animated on macOS) or any resize
+    // changes the reel height while scrollTop still holds idx * the OLD height; reading the
+    // position mid-resize picked a neighbouring reel, worse the further down the list.
+    function alignReels() {
+      scrollLock = now() + 0.6; clearTimeout(scrollT);
+      if (idx >= 0) reelsEl.scrollTop = idx * reelsEl.clientHeight;
+    }
+    addEventListener('resize', alignReels);
+    document.addEventListener('fullscreenchange', alignReels);
+    document.addEventListener('webkitfullscreenchange', alignReels);
     reelsEl.addEventListener('scroll', () => {
       clearTimeout(scrollT);
+      // our own jump or a resize, not the user scrolling: once it settles, put the current reel back
+      if (now() < scrollLock) { scrollT = setTimeout(() => { if (idx >= 0) reelsEl.scrollTop = idx * reelsEl.clientHeight; }, 140); return; }
       scrollT = setTimeout(() => loadReel(clamp(Math.round(reelsEl.scrollTop / reelsEl.clientHeight), 0, reels.length - 1)), 140);
       if (reelsEl.scrollTop > 20) document.body.classList.add('scrolled');
     }, { passive: true });
@@ -632,8 +644,8 @@
       S.mode = music && !SP.failed && !PHONE ? 'spotify' : 'free';
       S.waitSince = now(); S.hinted = false;
       if (target !== idx) {
-        reelsEl.scrollTop = target * reelsEl.clientHeight;
         loadReel(target);
+        alignReels();
         if (S.mode === 'spotify' && !SP.ok) SP.pendingPlay = true;
       } else {
         S.endFired = false; S.captionIdx = -1;
@@ -743,7 +755,7 @@
     // ---------- go ----------
     const startIdx = Math.max(0, reels.findIndex(r => r.slug === params.get('reel')));
     loadReel(startIdx);
-    if (startIdx) requestAnimationFrame(() => { reelsEl.scrollTop = startIdx * reelsEl.clientHeight; });
+    if (startIdx) requestAnimationFrame(alignReels);
     buildHome();
     syncHome();
     // deep link for previewing: ?at=95 starts the visuals (no music) at 1:35

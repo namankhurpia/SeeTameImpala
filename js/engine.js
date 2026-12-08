@@ -99,7 +99,7 @@
   const SOON = {
     slug: 'coming-soon', soon: true,
     title: 'Next reel', artist: 'coming soon', album: '',
-    blurb: 'More Tame Impala reels are on the way. Scroll back up to keep watching.',
+    blurb: 'That is all of Currents, every song. More Tame Impala reels are on the way. Scroll back up to keep watching.',
     bpm: 100, dither: 28, accent: '#5ee6d0',
     palette: ['#0b0618', '#1d0f3a', '#3b1a6b', '#6b2fa3', '#b83fbd', '#ff4fa3', '#ffc46b', '#fff1c9', '#5ee6d0', '#2f9fb8', '#c9b6ff', '#555066', '#9a95a8'],
     scenes: [{
@@ -677,7 +677,7 @@
     }
     // render a real frame of a song for its cover art
     function snapshot(target, t) {
-      const keep = song, keepBpm = S.bpm;
+      const keep = song, keepBpm = S.bpm, keepRendered = S.lastRendered;
       song = target; S.bpm = target.bpm; S.lastRendered = new Set();
       for (let k = 24; k >= 1; k--) renderScenes(Math.max(0, t - k / 30), 1 / 30);
       const { sc, e } = renderScenes(t, 1 / 30);
@@ -686,14 +686,29 @@
       const cv = document.createElement('canvas'); cv.width = cv.height = 180;
       const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
       x.drawImage(screen, 70, 0, 180, 180, 0, 0, 180, 180);
-      song = keep; S.bpm = keepBpm; S.lastRendered = new Set(); S.preroll = true; S.dirty = true;
+      // thumbnails now render while a reel may already be playing: only re-warm the
+      // current reel if the snapshot actually touched its scenes
+      song = keep; S.bpm = keepBpm; S.dirty = true;
+      if (target === keep) { S.lastRendered = new Set(); S.preroll = true; } else S.lastRendered = keepRendered;
       return cv;
     }
-    const copyCanvas = src => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; };
+    const blank = () => { const c = document.createElement('canvas'); c.width = c.height = 180; return c; };
     function buildHome() {
-      const thumbs = playable.map(i => snapshot(reels[i], reels[i].cover ?? reels[i].total * 0.6));
+      // each thumbnail renders real frames, which adds up with a whole album: show the
+      // playlist straight away and paint the thumbnails in one at a time when the page is idle
+      const slots = playable.map(blank), covers = [0, 1, 2, 3].map(blank);
       const cover = $('cover');
-      for (let k = 0; k < 4; k++) cover.appendChild(copyCanvas(thumbs[k % thumbs.length]));
+      covers.forEach(cv => cover.appendChild(cv));
+      const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 250 }) : f => setTimeout(f, 30);
+      let next = 0;
+      const paint = () => {
+        if (next >= playable.length) return;
+        const ri = playable[next], img = snapshot(reels[ri], reels[ri].cover ?? reels[ri].total * 0.6);
+        slots[next].getContext('2d').drawImage(img, 0, 0);
+        covers.forEach((cv, k) => { if (k % playable.length === next) cv.getContext('2d').drawImage(img, 0, 0); });
+        next++; idle(paint);
+      };
+      idle(paint);
       const totalSec = playable.reduce((a, i) => a + reels[i].total, 0);
       $('metaCount').textContent = `${playable.length} songs`;
       $('metaTime').textContent = `${Math.floor(totalSec / 60)} min ${Math.round(totalSec % 60)} sec`;
@@ -706,7 +721,7 @@
         row.innerHTML = `<span class="num"><i class="n">${n + 1}</i><i class="p">▶</i><i class="eq"><b></b><b></b><b></b></i></span>` +
           `<span class="t-main"><span class="t-thumb"></span><span class="t-text"><span class="t-title"></span><span class="t-artist"></span></span></span>` +
           `<span class="col-album"></span><span class="col-trip">${'▮'.repeat(trip)}<i>${'▯'.repeat(Math.max(0, 5 - trip))}</i></span><span class="col-dur">${fmt(r.total)}</span>`;
-        row.querySelector('.t-thumb').appendChild(copyCanvas(thumbs[n]));
+        row.querySelector('.t-thumb').appendChild(slots[n]);
         row.querySelector('.t-title').textContent = r.title;
         row.querySelector('.t-artist').textContent = r.artist;
         row.querySelector('.col-album').textContent = (r.album || '').replace(/ \(\d{4}\)$/, '');

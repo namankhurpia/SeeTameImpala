@@ -10,12 +10,23 @@ Each reel starts gentle and keeps building, moment by moment, until the last sec
 
 ## The reels
 
+All 13 songs from *Currents* (2015). The first four came first; the rest follow in album order.
+
 | # | Song | Trip | The story, told only in pixels |
 |---|------|------|--------------------------------|
 | 1 | The Less I Know The Better | ▮▮▮▯▯ | A rainy neon walk, two silhouettes through a lit window, a heart that cracks, a kaleidoscope of hearts, a rooftop moon that turns into a portal, a dance floor that dissolves into colour |
 | 2 | Let It Happen | ▮▮▮▮▮ | A night ocean, swept into a current of 1,500 particles, stuck in a skipping-record loop, rising, dissolving into light, then the flood |
 | 3 | New Person, Same Old Mistakes | ▮▮▮▮▯ | A reflection that lags behind, the new you stepping out of the mirror, shedding pixels, déjà vu, then a supernova |
 | 4 | Eventually | ▮▮▮▮▯ | A storm, a goodbye on a floating heart island, a river that forks, days flying by while each half-heart heals, then two whole hearts flying into the light |
+| 5 | Nangs | ▮▮▮▯▯ | A small room at night starts to breathe, bubbles fizz up, he floats through a candy sky, and a giant bubble swells around him and pops into a tunnel |
+| 6 | The Moment | ▮▮▮▮▯ | A clock tower, a city in fast-forward, an hourglass that keeps flipping, a vortex of clocks, then every hand hits twelve and the moment shatters into a sunrise |
+| 7 | Yes I'm Changing | ▮▮▮▯▯ | A night drive: the past shrinks in the rear-view mirror, seasons flip past, the road runs into a mirror sea, then lifts off as a rainbow spiral |
+| 8 | Gossip | ▮▮▯▯▯ | Birds on a telephone wire pass a glowing whisper along until the whole flock lifts off and gathers into a heart |
+| 9 | Past Life | ▮▮▮▮▯ | A grey present with a full-colour past leaking in: a ghost in shop windows, rain falling upward at a red light, flashbacks on film, a ringing phone, then he meets his past self |
+| 10 | Disciples | ▮▮▮▯▯ | It starts on a tiny green TV in a dark room, then the screen swallows you: a sunny conga line of followers that winds into a spinning parade |
+| 11 | 'Cause I'm A Man | ▮▮▮▯▯ | Flowers in the rain under a pink neon sign, a slow dance under a mirror ball, a hall of reflections, a rose that blooms until it fills the sky |
+| 12 | Reality In Motion | ▮▮▮▮▯ | A night platform, a window seat with the land streaking by, a tunnel of twisting light, a track that lifts into a wave, gates of light in space |
+| 13 | Love/Paranoia | ▮▮▮▯▯ | Awake at 3 a.m. by a phone's glow; shadows creep in and eyes open in the dark, thoughts spiral, then every eye blinks into a heart |
 
 The trip level is how far a reel goes at its peak, not its order. Every reel climbs all the way to its last second.
 
@@ -83,7 +94,7 @@ robots.txt, sitemap.xml, 404.html, CNAME, favicon.svg, apple-touch-icon.png
 
 ### Adding a song
 
-Each song is one file that registers itself with the engine. Copy an existing one, add a `<script>` tag for it in `index.html`, and it shows up in the playlist and the reels.
+Each song is one file that registers itself with the engine. Copy an existing one, add a `<script>` tag for it in `index.html` (and `analytics/index.html`), and it shows up in the playlist and the reels.
 
 ```js
 VibeReels.register({
@@ -139,7 +150,7 @@ Visits are counted with [GoatCounter](https://www.goatcounter.com): free, open s
 ## SEO and sharing
 
 - Title, description, Open Graph and Twitter tags, with a pixel-art share image (`og.png`)
-- Structured data (JSON-LD): the website, the author, the app, and the four songs as `MusicRecording`s
+- Structured data (JSON-LD): the website, the author, the app, and all 13 songs as `MusicRecording`s
 - `robots.txt` and `sitemap.xml`; `/analytics` is kept out of search results
 - The playlist and about text are plain HTML, so search engines can read the song names
 
